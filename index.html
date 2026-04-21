@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Egyptian Game UI</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at top, #9333ea, #0f172a);
+  color: white;
+}
+
+.card {
+  width: 380px;
+  padding: 25px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  box-shadow: 0 0 30px rgba(168,85,247,0.6);
+  position: relative;
+}
+
+h2 {
+  margin: 5px 0;
+  text-shadow: 0 0 10px #a855f7;
+}
+
+.bar {
+  width: 100%;
+  height: 20px;
+  background: #1f2937;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #facc15, #f97316);
+  box-shadow: 0 0 12px #facc15;
+  transition: 0.4s;
+}
+
+.stats {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.world {
+  margin-top: 5px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* LEVEL UP TEXT */
+.level-up, .hype {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  text-align: center;
+}
+
+.level-up {
+  top: 40%;
+  font-size: 28px;
+  color: gold;
+}
+
+.hype {
+  top: 55%;
+  font-size: 20px;
+  color: #4ade80;
+}
+
+.show {
+  animation: pop 1.2s ease;
+}
+
+@keyframes pop {
+  0% { transform: translateX(-50%) scale(0); opacity: 0; }
+  50% { transform: translateX(-50%) scale(1.5); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); opacity: 0; }
+}
+
+input {
+  width: 80%;
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  margin: 10px 0;
+  text-align: center;
+}
+
+button {
+  margin: 6px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+  <h2 id="level"><i class="fas fa-trophy"></i> Level 1</h2>
+
+  <div class="bar">
+    <div class="fill" id="fill"></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="world" id="world"></div>
+
+  <input type="number" id="input" placeholder="Enter Trophies">
+
+  <br>
+
+  <button onclick="setTrophies()">Update</button>
+  <button onclick="addSession()">+300 Session</button>
+
+  <!-- animations -->
+  <div class="level-up" id="levelUpText">LEVEL UP!</div>
+  <div class="hype" id="hypeText"></div>
+
+</div>
+
+<audio id="sound" src="https://assets.mixkit.co/sfx/preview/mixkit-game-level-completed-2059.mp3"></audio>
+
+<script>
+const MAX = 100000;
+let trophies = Number(localStorage.getItem("trophies")) || 0;
+let lastLevel = Math.floor(trophies / 3000);
+
+// 🔥 كلمات تشجيعية
+const hypeMessages = [
+  "🔥 عاش يا وحش!",
+  "💪 لعيب جامد!",
+  "👑 كينج!",
+  "😎 معلم!",
+  "🔥 برنس!",
+  "💯 جامد جدًا!",
+  "🚀 أسطورة!"
+];
+
+// 🌍 عوالم + ألقاب
+function getWorld(level) {
+  if (level <= 3) return "🌍 عالم البداية";
+  if (level <= 6) return "🔥 عالم الوحوش - كينج";
+  if (level <= 10) return "⚡ عالم الأساطير - معلم";
+  if (level <= 20) return "💎 عالم النخبة - برنس";
+  return "👑 عالم الملوك - عمدة";
+}
+
+function showLevelUp() {
+  let levelEl = document.getElementById("levelUpText");
+  let hypeEl = document.getElementById("hypeText");
+
+  // كلمة عشوائية
+  let msg = hypeMessages[Math.floor(Math.random() * hypeMessages.length)];
+  hypeEl.innerText = msg;
+
+  levelEl.classList.add("show");
+  hypeEl.classList.add("show");
+
+  document.getElementById("sound").play();
+
+  setTimeout(() => {
+    levelEl.classList.remove("show");
+    hypeEl.classList.remove("show");
+  }, 1200);
+}
+
+function updateUI() {
+  let level = Math.floor(trophies / 3000) + 1;
+  let progress = trophies % 3000;
+
+  if (level > lastLevel) {
+    showLevelUp();
+  }
+
+  lastLevel = level;
+
+  let percent = (trophies / MAX) * 100;
+
+  document.getElementById("level").innerHTML =
+    '<i class="fas fa-trophy"></i> Level ' + level;
+
+  document.getElementById("fill").style.width =
+    percent + "%";
+
+  document.getElementById("stats").innerText =
+    trophies + " / " + MAX + " | " + progress + "/3000 XP";
+
+  document.getElementById("world").innerText =
+    getWorld(level);
+
+  localStorage.setItem("trophies", trophies);
+}
+
+function addSession() {
+  trophies += 300;
+  if (trophies > MAX) trophies = MAX;
+  updateUI();
+}
+
+function setTrophies() {
+  let val = Number(document.getElementById("input").value);
+  if (!isNaN(val)) {
+    trophies = val;
+    if (trophies > MAX) trophies = MAX;
+    updateUI();
+  }
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
